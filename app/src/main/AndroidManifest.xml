@@ -2,13 +2,12 @@
     <uses-permission android:name="android.permission.RECEIVE_SMS"/>
     <uses-permission android:name="android.permission.INTERNET"/>
     <application android:label="PAYMENT GATEWAY" android:allowBackup="false">
-        <activity android:name=".SplashActivity" android:exported="true" android:theme="@android:style/Theme.Black.NoTitleBar">
+        <activity android:name=".AuthActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
-        <activity android:name=".AuthActivity" android:exported="false"/>
         <activity android:name=".MainActivity" android:exported="false"/>
         <receiver android:name=".SmsReceiver" android:exported="true"
             android:permission="android.permission.BROADCAST_SMS">

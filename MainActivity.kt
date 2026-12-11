@@ -117,7 +117,8 @@ class MainActivity : Activity() {
                 startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/${Config.TELEGRAM_USERNAME}")))
             }
         }
-        val icon = ImageView(this).apply { setImageResource(R.drawable.ic_telegram) }
+        // FIX: Image ki jagah Text Icon use kiya hai
+        val icon = tv("✈️", 24f, BLUE, true).apply { gravity = Gravity.CENTER }
         fab.addView(icon, LinearLayout.LayoutParams(dp(44), dp(44)))
         ObjectAnimator.ofFloat(fab, "scaleX", 1f, 1.1f).apply {
             duration = 900; repeatMode = ObjectAnimator.REVERSE; repeatCount = ObjectAnimator.INFINITE; start()
@@ -246,8 +247,11 @@ class MainActivity : Activity() {
         val menuBtn = tv("☰", 26f, GOLD, true)
         menuBtn.setOnClickListener { showMenu() }
         topRow.addView(menuBtn)
-        val logo = ImageView(this).apply { setImageResource(R.drawable.ic_logo) }
+        
+        // FIX: Image ki jagah Text Icon use kiya hai
+        val logo = tv("💳", 28f, GOLD, true)
         topRow.addView(logo, LinearLayout.LayoutParams(dp(36), dp(36)).apply { marginStart = dp(12) })
+        
         val titleTv = tv("  PAYMENT GATEWAY", 19f, GOLD, true)
         ObjectAnimator.ofFloat(titleTv, "alpha", 0.6f, 1f).apply {
             duration = 1400; repeatMode = ObjectAnimator.REVERSE; repeatCount = ObjectAnimator.INFINITE

@@ -51,36 +51,48 @@ class AuthActivity : Activity() {
     lateinit var statusTv: TextView
     lateinit var modeBtn: Button
     lateinit var actionBtn: Button
-    lateinit var titleTv: TextView
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
         p = getSharedPreferences("cfg", MODE_PRIVATE)
 
-        root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(24), dp(40), dp(24), dp(24))
-            setBackgroundColor(BG)
-        }
-        val sv = ScrollView(this).apply { setBackgroundColor(BG); addView(root) }
+        root = LinearLayout(this)
+        root.orientation = LinearLayout.VERTICAL
+        root.gravity = Gravity.CENTER_VERTICAL
+        root.setPadding(dp(24), dp(40), dp(24), dp(24))
+        root.setBackgroundColor(BG)
 
-        val logo = ImageView(this).apply { setImageResource(R.drawable.ic_logo) }
-        root.addView(logo, LinearLayout.LayoutParams(dp(70), dp(70)).apply { gravity = Gravity.CENTER_HORIZONTAL })
+        val sv = ScrollView(this)
+        sv.setBackgroundColor(BG)
+        sv.addView(root)
 
-        titleTv = tv("PAYMENT GATEWAY", 22f, GOLD, true).apply { gravity = Gravity.CENTER }
+        val logo = ImageView(this)
+        logo.setImageResource(R.drawable.ic_logo)
+        val logoParams = LinearLayout.LayoutParams(dp(70), dp(70))
+        logoParams.gravity = Gravity.CENTER_HORIZONTAL
+        root.addView(logo, logoParams)
+
+        val titleTv = tv("PAYMENT GATEWAY", 22f, GOLD, true)
+        titleTv.gravity = Gravity.CENTER
         add(root, titleTv, 16)
-        add(root, tv("Login", 13f, DIM).apply { gravity = Gravity.CENTER }.also { it.tag = "subtitle" }, 2)
+
+        val subTv = tv("Login", 13f, DIM)
+        subTv.gravity = Gravity.CENTER
+        add(root, subTv, 2)
 
         userInput = input("User ID (email)")
         add(root, userInput, 30)
+
         passInput = input("Password", true)
         add(root, passInput, 14)
 
-        bankRow = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        bankRow = LinearLayout(this)
+        bankRow.orientation = LinearLayout.VERTICAL
         bankInput = input("Bank SMS sender name (e.g. HDFCBK)")
         bankRow.addView(tv("Which bank do you receive payments from?", 12f, DIM))
-        bankRow.addView(bankInput, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        val bankInputParams = LinearLayout.LayoutParams(-1, -2)
+        bankInputParams.topMargin = dp(8)
+        bankRow.addView(bankInput, bankInputParams)
         bankRow.visibility = View.GONE
         add(root, bankRow, 14)
 
@@ -111,15 +123,18 @@ class AuthActivity : Activity() {
             try {
                 val c = URL(Config.SERVER_URL + path).openConnection() as HttpURLConnection
                 c.requestMethod = method
-                c.connectTimeout = 60000; c.readTimeout = 60000
+                c.connectTimeout = 60000
+                c.readTimeout = 60000
                 c.setRequestProperty("Content-Type", "application/json")
                 c.doOutput = true
                 c.outputStream.use { it.write(body.toByteArray()) }
                 code = c.responseCode
-                val s = (if (code < 400) c.inputStream else c.errorStream).bufferedReader().readText()
+                val stream = if (code < 400) c.inputStream else c.errorStream
+                val s = stream?.bufferedReader()?.readText() ?: "{}"
                 js = JSONObject(s)
             } catch (e: Exception) {
-                js = JSONObject().put("error", e.message ?: "Network error")
+                js = JSONObject()
+                js.put("error", e.message ?: "Network error")
             }
             runOnUiThread { cb(code, js) }
         }.start()
@@ -129,32 +144,47 @@ class AuthActivity : Activity() {
         val userId = userInput.text.toString().trim()
         val pass = passInput.text.toString()
         if (userId.isEmpty() || pass.isEmpty()) {
-            statusTv.text = "Please fill all fields."; return
+            statusTv.text = "Please fill all fields."
+            return
         }
         if (isLoginMode) {
             statusTv.text = "Logging in..."
-            val payload = JSONObject().put("user_id", userId).put("password", pass).toString()
-            api("POST", "/auth/login", payload) { code, j ->
+            val payload = JSONObject()
+            payload.put("user_id", userId)
+            payload.put("password", pass)
+            api("POST", "/auth/login", payload.toString()) { code, j ->
                 if (code == 200 && j.has("api_key")) {
-                    p.edit().putString("api_key", j.getString("api_key"))
-                        .putString("user_id", j.getString("user_id"))
-                        .putString("bank_name", j.getString("bank_name")).apply()
-                    startActivity(Intent(this, MainActivity::class.java)); finish()
+                    p.edit()
+                        .putString("api_key", j.optString("api_key", ""))
+                        .putString("user_id", j.optString("user_id", userId))
+                        .putString("bank_name", j.optString("bank_name", ""))
+                        .apply()
+                    startActivity(Intent(this, MainActivity::class.java))
+                    finish()
                 } else {
                     statusTv.text = j.optString("error", "Login failed")
                 }
             }
         } else {
             val bank = bankInput.text.toString().trim().uppercase()
-            if (bank.isEmpty()) { statusTv.text = "Please enter your bank sender name."; return }
+            if (bank.isEmpty()) {
+                statusTv.text = "Please enter your bank sender name."
+                return
+            }
             statusTv.text = "Creating account..."
-            val payload = JSONObject().put("user_id", userId).put("password", pass).put("bank_name", bank).toString()
-            api("POST", "/auth/signup", payload) { code, j ->
+            val payload = JSONObject()
+            payload.put("user_id", userId)
+            payload.put("password", pass)
+            payload.put("bank_name", bank)
+            api("POST", "/auth/signup", payload.toString()) { code, j ->
                 if (code == 200 && j.has("api_key")) {
-                    p.edit().putString("api_key", j.getString("api_key"))
+                    p.edit()
+                        .putString("api_key", j.optString("api_key", ""))
                         .putString("user_id", userId)
-                        .putString("bank_name", j.getString("bank_name")).apply()
-                    startActivity(Intent(this, MainActivity::class.java)); finish()
+                        .putString("bank_name", j.optString("bank_name", bank))
+                        .apply()
+                    startActivity(Intent(this, MainActivity::class.java))
+                    finish()
                 } else {
                     statusTv.text = j.optString("error", "Signup failed")
                 }

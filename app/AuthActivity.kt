@@ -73,11 +73,6 @@ class AuthActivity : Activity() {
         sv.setBackgroundColor(BG)
         sv.addView(root)
 
-        // FIX: ImageView ki jagah Text Emoji use kiya hai taaki crash na ho
-        val logo = tv("💳", 48f, GOLD, true)
-        logo.gravity = Gravity.CENTER
-        add(root, logo, 0)
-
         val titleTv = tv("PAYMENT GATEWAY", 22f, GOLD, true)
         titleTv.gravity = Gravity.CENTER
         add(root, titleTv, 16)
